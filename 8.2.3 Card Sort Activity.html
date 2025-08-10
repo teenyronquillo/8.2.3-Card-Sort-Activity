@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometric Transformations Card Sort</title>
+    <!-- All CSS is embedded here to avoid external files -->
+    <style>
+        body {
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+        }
+        .main-content {
+            max-width: 72rem;
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+        }
+        .title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: #4338ca;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 1.125rem;
+            margin-bottom: 1.5rem;
+            color: #4b5563;
+        }
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: #4f46e5;
+        }
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 1rem;
+        }
+        .card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease-in-out;
+            cursor: grab;
+            user-select: none;
+            border: 2px solid;
+            min-height: 7rem;
+        }
+        .card.figure-card {
+            background-color: #e0e7ff;
+            border-color: #9baaf2;
+        }
+        .card.transformation-card {
+            background-color: #d1fae5;
+            border-color: #34d399;
+        }
+        .card:hover {
+            transform: scale(1.05);
+        }
+        .card:active {
+            cursor: grabbing;
+        }
+        .card-label {
+            font-weight: 600;
+            text-align: center;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+        .card-content {
+            font-size: 0.75rem;
+            text-align: center;
+        }
+        .sorting-area {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            min-height: 200px;
+        }
+        .drop-zone-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .drop-zone {
+            height: 8rem;
+            width: 100%;
+            border-radius: 0.5rem;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+            background-color: #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #9ca3af;
+            transition: all 0.2s ease-in-out;
+        }
+        .drop-zone.drag-over {
+            border-color: #4338ca;
+            background-color: #eff6ff;
+        }
+        .drop-zone-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .button {
+            padding: 0.75rem 1.5rem;
+            font-weight: 700;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: background-color 0.2s ease-in-out;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+            cursor: pointer;
+        }
+        .check-button {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+        .check-button:hover {
+            background-color: #1e40af;
+        }
+        .reset-button {
+            background-color: #d1d5db;
+            color: #1f2937;
+        }
+        .reset-button:hover {
+            background-color: #9ca3af;
+        }
+        .feedback-message {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 1.125rem;
+            font-weight: 600;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            display: none;
+        }
+        .feedback-message.correct {
+            background-color: #d1fae5;
+            color: #065f46;
+            display: block;
+        }
+        .feedback-message.incorrect {
+            background-color: #fee2e2;
+            color: #991b1b;
+            display: block;
+        }
+        .drop-zone .card {
+            transform: none; /* Reset transform when card is inside a drop zone */
+            box-shadow: none; /* Reset shadow */
+            margin: 0;
+            width: 100%;
+        }
+
+        /* SVG styles */
+        svg {
+            max-width: 5rem;
+            max-height: 5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-content">
+            <h1 class="title">Move Card Sort</h1>
+            <p class="subtitle">Match each figure card with its transformation.</p>
+
+            <div class="mb-8">
+                <h2 class="section-title">Available Cards</h2>
+                <div id="available-cards" class="card-container">
+                    <!-- Cards will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <h2 class="section-title">Sorting Area</h2>
+                <div id="sorting-area" class="sorting-area">
+                    <!-- Sorting slots will be dynamically inserted here -->
+                </div>
+            </div>
+
+            <div class="button-container">
+                <button id="check-button" class="button check-button">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                    Check Answers
+                </button>
+                <button id="reset-button" class="button reset-button">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0115.34-6.34L21 8"/><path d="M3 12a9 9 0 0015.34 6.34L21 16"/></svg>
+                    Reset
+                </button>
+            </div>
+
+            <div id="feedback-message" class="feedback-message">
+                <!-- Feedback messages will be displayed here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            // Data for all cards
+            const initialCardData = [
+                // --- Figure Cards ---
+                { id: 'fig-A', type: 'figure', label: 'Figure A', content: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="10,10 40,10 25,40" fill="#2d6a4f" /><text x="25" y="25" fontSize="12" text-anchor="middle" fill="white">A</text><polygon points="50,50 80,50 65,80" fill="#1b4332" /><text x="65" y="65" fontSize="12" text-anchor="middle" fill="white">A\'</text><line x1="25" y1="25" x2="65" y2="65" stroke="gray" stroke-dasharray="2" /></svg>', matchId: 'trans-A' },
+                { id: 'fig-B', type: 'figure', label: 'Figure B', content: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="10,20 40,20 40,40 10,40" fill="#3182ce" /><text x="25" y="30" fontSize="12" text-anchor="middle" fill="white">B</text><polygon points="90,20 60,20 60,40 90,40" fill="#2c5282" /><text x="75" y="30" fontSize="12" text-anchor="middle" fill="white">B\'</text><line x1="50" y1="0" x2="50" y2="100" stroke="red" stroke-width="1" stroke-dasharray="3" /></svg>', matchId: 'trans-B' },
+                { id: 'fig-C', type: 'figure', label: 'Figure C', content: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="60,20 80,20 80,40 60,40" fill="#e53e3e" /><text x="70" y="30" fontSize="12" text-anchor="middle" fill="white">C</text><polygon points="20,60 20,80 40,80 40,60" fill="#9b2c2c" /><text x="30" y="70" fontSize="12" text-anchor="middle" fill="white">C\'</text><circle cx="50" cy="50" r="2" fill="black" /></svg>', matchId: 'trans-C' },
+                { id: 'fig-D', type: 'figure', label: 'Figure D', content: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="30" height="30" fill="#805ad5" /><text x="25" y="25" fontSize="12" text-anchor="middle" fill="white">D</text><rect x="60" y="60" width="30" height="30" fill="#553c9a" /><text x="75" y="75" fontSize="12" text-anchor="middle" fill="white">D\'</text><line x1="25" y1="25" x2="75" y2="75" stroke="gray" stroke-dasharray="2" /></svg>', matchId: 'trans-D' },
+                { id: 'fig-E', type: 'figure', label: 'Figure E', content: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M10 50 Q 30 20, 50 50 T 90 50" stroke="#d53f8c" stroke-width="2" fill="none" /><text x="30" y="55" fontSize="12" text-anchor="middle" fill="#d53f8c">E</text><path d="M10 50 Q 30 80, 50 50 T 90 50" stroke="#8b1e4f" stroke-width="2" fill="none" /><text x="70" y="45" fontSize="12" text-anchor="middle" fill="#8b1e4f">E\'</text><line x1="0" y1="50" x2="100" y2="50" stroke="red" stroke-width="1" stroke-dasharray="3" /></svg>', matchId: 'trans-E' },
+                { id: 'fig-F', type: 'figure', label: 'Figure F', content: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="20,20 40,20 30,50" fill="#dd6b20" /><text x="30" y="30" fontSize="12" text-anchor="middle" fill="white">F</text><polygon points="80,20 60,20 70,50" fill="#9c4221" /><text x="70" y="30" fontSize="12" text-anchor="middle" fill="white">F\'</text><line x1="50" y1="0" x2="50" y2="100" stroke="red" stroke-width="1" stroke-dasharray="3" /></svg>', matchId: 'trans-F' },
+                { id: 'fig-G', type: 'figure', label: 'Figure G', content: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="20" height="40" fill="#00a08d" /><text x="30" y="40" fontSize="12" text-anchor="middle" fill="white">G</text><rect x="60" y="20" width="20" height="40" fill="#007063" /><text x="70" y="40" fontSize="12" text-anchor="middle" fill="white">G\'</text><line x1="40" y1="0" x2="40" y2="100" stroke="gray" stroke-dasharray="2" /><line x1="60" y1="0" x2="60" y2="100" stroke="gray" stroke-dasharray="2" /></svg>', matchId: 'trans-G' },
+                { id: 'fig-H', type: 'figure', label: 'Figure H', content: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="80" r="15" fill="#e0a319" /><text x="20" y="85" fontSize="12" text-anchor="middle" fill="white">H</text><circle cx="80" cy="20" r="15" fill="#c08401" /><text x="80" y="25" fontSize="12" text-anchor="middle" fill="white">H\'</text><line x1="50" y1="50" x2="50" y2="50" stroke="black" stroke-dasharray="2" /></svg>', matchId: 'trans-H' },
+                { id: 'fig-I', type: 'figure', label: 'Figure I', content: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="60" height="20" fill="#a552e1" /><text x="50" y="30" fontSize="12" text-anchor="middle" fill="white">I</text><rect x="20" y="60" width="60" height="20" fill="#7f3a9e" /><text x="50" y="70" fontSize="12" text-anchor="middle" fill="white">I\'</text><line x1="0" y1="50" x2="100" y2="50" stroke="gray" stroke-dasharray="2" /></svg>', matchId: 'trans-I' },
+                { id: 'fig-J', type: 'figure', label: 'Figure J', content: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 20 L 40 20 L 40 40 L 20 40 L 20 20 Z" fill="#48bb78" /><text x="30" y="30" fontSize="12" text-anchor="middle" fill="white">J</text><path d="M60 60 L 80 60 L 80 80 L 60 80 L 60 60 Z" fill="#2f855a" /><text x="70" y="70" fontSize="12" text-anchor="middle" fill="white">J\'</text><line x1="40" y1="40" x2="60" y2="60" stroke="gray" stroke-dasharray="2" /></svg>', matchId: 'trans-J' },
+                { id: 'fig-K', type: 'figure', label: 'Figure K', content: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="10,20 30,10 50,20 50,40 30,50 10,40" fill="#9a3412" /><text x="30" y="30" fontSize="12" text-anchor="middle" fill="white">K</text><polygon points="90,20 70,10 50,20 50,40 70,50 90,40" fill="#7c2d12" /><text x="70" y="30" fontSize="12" text-anchor="middle" fill="white">K\'</text><line x1="50" y1="0" x2="50" y2="100" stroke="red" stroke-width="1" stroke-dasharray="3" /></svg>', matchId: 'trans-K' },
+                { id: 'fig-L', type: 'figure', label: 'Figure L', content: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20 50 A 20 20 0 0 1 60 50" stroke="#f6ad55" stroke-width="2" fill="none" /><text x="40" y="55" fontSize="12" text-anchor="middle" fill="#f6ad55">L</text><path d="M40 70 A 20 20 0 0 1 80 70" stroke="#c05621" stroke-width="2" fill="none" /><text x="60" y="75" fontSize="12" text-anchor="middle" fill="#c05621">L\'</text><line x1="30" y1="60" x2="70" y2="60" stroke="gray" stroke-dasharray="2" /></svg>', matchId: 'trans-L' },
+
+                // --- Transformation Cards ---
+                { id: 'trans-A', type: 'transformation', label: 'Translation', content: '<div class="card-content">A translation<br>down and to the right</div>', matchId: 'fig-A' },
+                { id: 'trans-B', type: 'transformation', label: 'Reflection', content: '<div class="card-content">A reflection<br>over a vertical line</div>', matchId: 'fig-B' },
+                { id: 'trans-C', type: 'transformation', label: 'Rotation', content: '<div class="card-content">A rotation<br>of 90° counterclockwise</div>', matchId: 'fig-C' },
+                { id: 'trans-D', type: 'transformation', label: 'Translation', content: '<div class="card-content">A translation<br>up and to the right</div>', matchId: 'fig-D' },
+                { id: 'trans-E', type: 'transformation', label: 'Reflection', content: '<div class="card-content">A reflection<br>over a horizontal line</div>', matchId: 'fig-E' },
+                { id: 'trans-F', type: 'transformation', label: 'Reflection', content: '<div class="card-content">A reflection<br>over a vertical line</div>', matchId: 'fig-F' },
+                { id: 'trans-G', type: 'transformation', label: 'Translation', content: '<div class="card-content">A translation<br>to the right</div>', matchId: 'fig-G' },
+                { id: 'trans-H', type: 'transformation', label: 'Rotation', content: '<div class="card-content">A rotation<br>of 180° around the center</div>', matchId: 'fig-H' },
+                { id: 'trans-I', type: 'transformation', label: 'Translation', content: '<div class="card-content">A translation<br>down</div>', matchId: 'fig-I' },
+                { id: 'trans-J', type: 'transformation', label: 'Rotation', content: '<div class="card-content">A rotation<br>of 180°</div>', matchId: 'fig-J' },
+                { id: 'trans-K', type: 'transformation', label: 'Reflection', content: '<div class="card-content">A reflection<br>over a vertical line</div>', matchId: 'fig-K' },
+                { id: 'trans-L', type: 'transformation', label: 'Rotation', content: '<div class="card-content">A rotation<br>of 90° clockwise</div>', matchId: 'fig-L' },
+            ];
+
+            // --- Core Application Logic ---
+            const availableCardsContainer = document.getElementById('available-cards');
+            const sortingAreaContainer = document.getElementById('sorting-area');
+            const checkButton = document.getElementById('check-button');
+            const resetButton = document.getElementById('reset-button');
+            const feedbackMessage = document.getElementById('feedback-message');
+            let figureCards = [];
+            let transformationCards = [];
+
+            // Fisher-Yates shuffle algorithm
+            const shuffleArray = (array) => {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            };
+
+            const createCardElement = (cardData) => {
+                const button = document.createElement('button');
+                button.classList.add('card');
+                button.setAttribute('draggable', 'true');
+                button.dataset.id = cardData.id;
+                button.dataset.type = cardData.type;
+
+                const labelDiv = document.createElement('div');
+                labelDiv.classList.add('card-label');
+                labelDiv.textContent = cardData.label;
+
+                const contentDiv = document.createElement('div');
+                contentDiv.innerHTML = cardData.content;
+
+                if (cardData.type === 'figure') {
+                    button.classList.add('figure-card');
+                } else {
+                    button.classList.add('transformation-card');
+                }
+
+                button.appendChild(labelDiv);
+                button.appendChild(contentDiv);
+                return button;
+            };
+
+            const createSortingSlot = (index) => {
+                const slotWrapper = document.createElement('div');
+                slotWrapper.classList.add('drop-zone-wrapper');
+
+                const figureSlot = document.createElement('div');
+                figureSlot.classList.add('drop-zone', 'drop-zone-figure');
+                figureSlot.dataset.slotIndex = index;
+                figureSlot.dataset.type = 'figure';
+                figureSlot.innerHTML = '<p class="drop-zone-label">Figure Card</p>';
+
+                const transformationSlot = document.createElement('div');
+                transformationSlot.classList.add('drop-zone', 'drop-zone-transformation');
+                transformationSlot.dataset.slotIndex = index;
+                transformationSlot.dataset.type = 'transformation';
+                transformationSlot.innerHTML = '<p class="drop-zone-label">Transformation Card</p>';
+
+                slotWrapper.appendChild(figureSlot);
+                slotWrapper.appendChild(transformationSlot);
+                sortingAreaContainer.appendChild(slotWrapper);
+
+                return slotWrapper;
+            };
+
+            const populateCards = () => {
+                // Clear existing cards
+                availableCardsContainer.innerHTML = '';
+                sortingAreaContainer.innerHTML = '';
+
+                figureCards = initialCardData.filter(card => card.type === 'figure');
+                transformationCards = initialCardData.filter(card => card.type === 'transformation');
+
+                const allCards = shuffleArray([...figureCards, ...transformationCards]);
+                allCards.forEach(cardData => {
+                    const cardElement = createCardElement(cardData);
+                    availableCardsContainer.appendChild(cardElement);
+                });
+
+                for (let i = 0; i < 6; i++) {
+                    createSortingSlot(i);
+                }
+            };
+
+            const resetGame = () => {
+                populateCards();
+                feedbackMessage.style.display = 'none';
+                feedbackMessage.classList.remove('correct', 'incorrect');
+                feedbackMessage.innerHTML = '';
+            };
+
+            const checkAnswers = () => {
+                let allCorrect = true;
+                
+                // Reset all borders
+                document.querySelectorAll('.drop-zone').forEach(slot => {
+                    slot.style.borderColor = '#9ca3af';
+                });
+
+                for (let i = 0; i < 6; i++) {
+                    const figureSlot = sortingAreaContainer.querySelector(`.drop-zone-figure[data-slot-index="${i}"]`);
+                    const transformationSlot = sortingAreaContainer.querySelector(`.drop-zone-transformation[data-slot-index="${i}"]`);
+
+                    const figureCard = figureSlot.querySelector('.card');
+                    const transformationCard = transformationSlot.querySelector('.card');
+
+                    if (figureCard && transformationCard) {
+                        const figureData = initialCardData.find(c => c.id === figureCard.dataset.id);
+                        if (figureData.matchId === transformationCard.dataset.id) {
+                            figureSlot.style.borderColor = '#34d399';
+                            transformationSlot.style.borderColor = '#34d399';
+                        } else {
+                            figureSlot.style.borderColor = '#f87171';
+                            transformationSlot.style.borderColor = '#f87171';
+                            allCorrect = false;
+                        }
+                    } else {
+                        figureSlot.style.borderColor = '#f87171';
+                        transformationSlot.style.borderColor = '#f87171';
+                        allCorrect = false;
+                    }
+                }
+
+                if (allCorrect) {
+                    feedbackMessage.textContent = 'All correct! Great job!';
+                    feedbackMessage.classList.add('correct');
+                    feedbackMessage.classList.remove('incorrect');
+                } else {
+                    feedbackMessage.textContent = 'Some matches are incorrect. Try again!';
+                    feedbackMessage.classList.add('incorrect');
+                    feedbackMessage.classList.remove('correct');
+                }
+            };
+
+            // --- Drag and Drop Logic ---
+            let draggedItem = null;
+
+            document.addEventListener('dragstart', (e) => {
+                if (e.target.classList.contains('card')) {
+                    draggedItem = e.target;
+                    e.dataTransfer.setData('text/plain', e.target.dataset.id);
+                    e.target.style.opacity = '0.5';
+                }
+            });
+
+            document.addEventListener('dragend', (e) => {
+                if (e.target.classList.contains('card')) {
+                    e.target.style.opacity = '1';
+                }
+            });
+
+            document.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const dropZone = e.target.closest('.drop-zone');
+                if (dropZone) {
+                    dropZone.classList.add('drag-over');
+                }
+            });
+
+            document.addEventListener('dragleave', (e) => {
+                const dropZone = e.target.closest('.drop-zone');
+                if (dropZone) {
+                    dropZone.classList.remove('drag-over');
+                }
+            });
+
+            document.addEventListener('drop', (e) => {
+                e.preventDefault();
+                const dropZone = e.target.closest('.drop-zone');
+                if (dropZone && draggedItem) {
+                    const cardType = draggedItem.dataset.type;
+                    const dropZoneType = dropZone.dataset.type;
+
+                    if (cardType === dropZoneType && !dropZone.querySelector('.card')) {
+                        dropZone.classList.remove('drag-over');
+                        dropZone.innerHTML = '';
+                        dropZone.appendChild(draggedItem);
+                    }
+                }
+                draggedItem = null;
+            });
+
+            // --- Event Listeners for buttons ---
+            checkButton.addEventListener('click', checkAnswers);
+            resetButton.addEventListener('click', resetGame);
+
+            // Initial population
+            populateCards();
+        };
+    </script>
+</body>
+</html>
